@@ -1,5 +1,5 @@
 
-name: Taskflow Auto Deploy
+name: Taskora Auto Deploy
 
 on:
   push:
@@ -12,13 +12,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: taskflow-production
+  group: taskora-production
   cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy to VPS
-    if: github.repository == 'Veyronixx/Taskflow'
+    if: github.repository == 'Veyronixx/Taskora' && vars.ENABLE_DEPLOY == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -39,11 +39,11 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
           printf '%s\n' "$VPS_SSH_KEY" \
-            > ~/.ssh/taskflow_deploy
+            > ~/.ssh/taskora_deploy
 
-          chmod 600 ~/.ssh/taskflow_deploy
+          chmod 600 ~/.ssh/taskora_deploy
 
-      - name: Deploy Taskflow
+      - name: Deploy Taskora
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -55,13 +55,13 @@ jobs:
           echo "Connecting to VPS..."
 
           ssh \
-            -i ~/.ssh/taskflow_deploy \
+            -i ~/.ssh/taskora_deploy \
             -p "$VPS_PORT" \
             -o BatchMode=yes \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o ConnectTimeout=15 \
             "$VPS_USER@$VPS_HOST" \
-            'cd /var/www/Taskflow && ./update.sh'
+            'cd /var/www/Taskora && ./update.sh'
 
           echo "Deployment completed successfully."

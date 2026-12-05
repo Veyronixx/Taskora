@@ -53,7 +53,7 @@ async function loadOnce(): Promise<void> {
   let email: string | null = null;
   if (status.authRequired && status.loggedIn && status.email) {
     email = status.email;
-    sessionStorage.setItem("taskflow-email", email);
+    sessionStorage.setItem("taskora-email", email);
   } else if (!status.authRequired) {
     email = getUserEmail();
   }

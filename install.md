@@ -1,6 +1,6 @@
-# Taskflow: Panduan Instalasi Lengkap
+# Taskora: Panduan Instalasi Lengkap
 
-Panduan ini membawa kamu dari VPS kosong sampai Taskflow jalan di `https://app.domainmu.com`. Isinya mencakup HTTPS, akun pengguna, notifikasi Telegram/Discord, pengingat otomatis, backup terenkripsi, dan auto-deploy dari GitHub. Ikuti urutannya dari atas. Bagian yang ditandai **opsional** boleh dilewati.
+Panduan ini membawa kamu dari VPS kosong sampai Taskora jalan di `https://app.domainmu.com`. Isinya mencakup HTTPS, akun pengguna, notifikasi Telegram/Discord, pengingat otomatis, backup terenkripsi, dan auto-deploy dari GitHub. Ikuti urutannya dari atas. Bagian yang ditandai **opsional** boleh dilewati.
 
 Semua contoh memakai nilai berikut. Ganti dengan milikmu sendiri:
 
@@ -8,10 +8,10 @@ Semua contoh memakai nilai berikut. Ganti dengan milikmu sendiri:
 |---|---|
 | `app.domainmu.com` | domain atau subdomain aplikasi |
 | `website` | user Linux yang menjalankan aplikasi |
-| `/var/www/Taskflow` | folder aplikasi di VPS |
-| `taskflow` | nama service systemd |
+| `/var/www/Taskora` | folder aplikasi di VPS |
+| `taskora` | nama service systemd |
 
-> Nama folder `/var/www/Taskflow` dan service `taskflow` dipakai langsung oleh `update.sh` dan `scripts/monthly-backup.sh`. Kalau kamu memakai nama lain, ubah juga kedua file itu.
+> Nama folder `/var/www/Taskora` dan service `taskora` dipakai langsung oleh `update.sh` dan `scripts/monthly-backup.sh`. Kalau kamu memakai nama lain, ubah juga kedua file itu.
 
 ---
 
@@ -82,7 +82,7 @@ cp .env.example .env
 Isi `.env` minimal seperti ini (penjelasan tiap variabel ada di [bagian 4](#4-referensi-lengkap-env)):
 
 ```env
-TASKFLOW_PASSWORD=isi_string_acak_panjang
+TASKORA_PASSWORD=isi_string_acak_panjang
 SESSION_SECRET=isi_string_acak_panjang_lain
 ALLOWED_EMAILS=kamu@contoh.com
 CRON_SECRET=isi_string_acak_ketiga
@@ -122,7 +122,7 @@ Login hanya aktif kalau **ketiga** variabel pertama terisi. Kalau salah satu kos
 
 | Variabel | Fungsi |
 |---|---|
-| `TASKFLOW_PASSWORD` | Saklar login, sekaligus password cadangan bagi email di `ALLOWED_EMAILS` yang **belum** membuat password lewat undangan. Isi dengan string acak panjang dan jangan dibagikan ke siapa pun. Pengguna normal tidak memakai nilai ini. |
+| `TASKORA_PASSWORD` | Saklar login, sekaligus password cadangan bagi email di `ALLOWED_EMAILS` yang **belum** membuat password lewat undangan. Isi dengan string acak panjang dan jangan dibagikan ke siapa pun. Pengguna normal tidak memakai nilai ini. |
 | `SESSION_SECRET` | Kunci untuk menandatangani cookie login. Kalau diganti, semua orang otomatis logout. |
 | `ALLOWED_EMAILS` | Daftar email yang boleh punya akun, dipisah koma: `a@contoh.com,b@contoh.com`. |
 | `CRON_SECRET` | Kunci untuk memanggil endpoint `/api/cron/*`. Tanpa ini pengingat dan laporan bulanan tidak jalan. |
@@ -141,7 +141,7 @@ Login hanya aktif kalau **ketiga** variabel pertama terisi. Kalau salah satu kos
 > **Setiap kali `.env` diubah, jalankan build ulang lalu restart.** Sebagian nilai ikut tertanam saat build (terutama yang berawalan `PUBLIC_`).
 >
 > ```bash
-> npm run build && sudo systemctl restart taskflow
+> npm run build && sudo systemctl restart taskora
 > ```
 
 ---
@@ -202,7 +202,7 @@ cd Taskora
 Kalau repo privat, VPS butuh **deploy key** supaya bisa `git clone`/`git pull`:
 
 ```bash
-ssh-keygen -t ed25519 -C "taskflow-vps" -f ~/.ssh/id_ed25519 -N ""
+ssh-keygen -t ed25519 -C "taskora-vps" -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub
 ```
 
@@ -251,19 +251,19 @@ chmod 700 data data/_auth
 Dengan systemd, aplikasi otomatis jalan lagi setelah crash atau reboot.
 
 ```bash
-sudo nano /etc/systemd/system/taskflow.service
+sudo nano /etc/systemd/system/taskora.service
 ```
 
 ```ini
 [Unit]
-Description=Taskflow
+Description=Taskora
 After=network.target
 
 [Service]
 Type=simple
 User=website
-WorkingDirectory=/var/www/Taskflow
-EnvironmentFile=/var/www/Taskflow/.env
+WorkingDirectory=/var/www/Taskora
+EnvironmentFile=/var/www/Taskora/.env
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 ExecStart=/usr/bin/node ./dist/server/entry.mjs
@@ -278,15 +278,15 @@ WantedBy=multi-user.target
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now taskflow
-sudo systemctl status taskflow
+sudo systemctl enable --now taskora
+sudo systemctl status taskora
 curl -I http://127.0.0.1:4321/login   # harus HTTP/1.1 200
 ```
 
 Log langsung:
 
 ```bash
-journalctl -u taskflow -f
+journalctl -u taskora -f
 ```
 
 ---
@@ -308,7 +308,7 @@ Tunggu sampai `ping app.domainmu.com` membalas dengan IP VPS.
 ### 8.2 Konfigurasi Nginx
 
 ```bash
-sudo nano /etc/nginx/sites-available/taskflow
+sudo nano /etc/nginx/sites-available/taskora
 ```
 
 ```nginx
@@ -332,7 +332,7 @@ server {
 `X-Forwarded-For` dan `X-Forwarded-Proto` wajib ada. Header pertama dipakai pembatas percobaan login per IP, yang kedua menentukan apakah cookie login diberi flag `Secure`.
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/taskflow /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/taskora /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -352,14 +352,14 @@ Buka `https://app.domainmu.com`. Kamu akan diarahkan ke halaman login. Akun belu
 
 ## 9. Membuat akun pengguna (undangan)
 
-Taskflow tidak punya pendaftaran publik. Pengelola (kamu, lewat SSH) mengundang tiap orang, lalu mereka membuat password sendiri.
+Taskora tidak punya pendaftaran publik. Pengelola (kamu, lewat SSH) mengundang tiap orang, lalu mereka membuat password sendiri.
 
 ### 9.1 Tambahkan email ke daftar izin
 
 ```bash
-cd /var/www/Taskflow
+cd /var/www/Taskora
 nano .env          # tambahkan email ke ALLOWED_EMAILS
-npm run build && sudo systemctl restart taskflow
+npm run build && sudo systemctl restart taskora
 ```
 
 ### 9.2 Buat link undangan
@@ -390,7 +390,7 @@ Setelah itu pengguna login di `/login`.
 
 Belum ada fitur reset mandiri. Hapus entri email tersebut dari `data/_auth/credentials.json` (backup file itu dulu), lalu buat undangan baru seperti di 9.2.
 
-> Selama email ada di `ALLOWED_EMAILS` tapi belum punya password, email itu bisa login memakai `TASKFLOW_PASSWORD`. Itu sebabnya nilai tersebut harus acak dan rahasia.
+> Selama email ada di `ALLOWED_EMAILS` tapi belum punya password, email itu bisa login memakai `TASKORA_PASSWORD`. Itu sebabnya nilai tersebut harus acak dan rahasia.
 
 ---
 
@@ -429,7 +429,7 @@ PUBLIC_TELEGRAM_BOT_USERNAME=nama_bot_tanpa_at
 Build ulang, restart, lalu daftarkan webhook sekali:
 
 ```bash
-cd /var/www/Taskflow
+cd /var/www/Taskora
 TOKEN=$(grep '^TELEGRAM_BOT_TOKEN=' .env | cut -d= -f2-)
 SECRET=$(grep '^TELEGRAM_WEBHOOK_SECRET=' .env | cut -d= -f2-)
 curl -X POST "https://api.telegram.org/bot$TOKEN/setWebhook" \
@@ -486,22 +486,22 @@ sudo -u website crontab -e
 
 `scripts/monthly-backup.sh` mengerjakan dua hal:
 
-1. membuat arsip `data/` ke `/var/backups/taskflow/` (disimpan 180 hari) dan mengirimnya ke bot backup;
+1. membuat arsip `data/` ke `/var/backups/taskora/` (disimpan 180 hari) dan mengirimnya ke bot backup;
 2. memanggil `/api/cron/monthly-report`.
 
 Script memanggil `http://127.0.0.1:4321`. Kalau port atau host-nya berbeda, set `APP_URL` di `.env`. Lalu:
 
 ```bash
-sudo mkdir -p /var/backups/taskflow && sudo chown website:website /var/backups/taskflow
-chmod +x /var/www/Taskflow/scripts/monthly-backup.sh
-/var/www/Taskflow/scripts/monthly-backup.sh      # tes sekali
-sudo touch /var/log/taskflow-monthly-backup.log && sudo chown website:website /var/log/taskflow-monthly-backup.log
+sudo mkdir -p /var/backups/taskora && sudo chown website:website /var/backups/taskora
+chmod +x /var/www/Taskora/scripts/monthly-backup.sh
+/var/www/Taskora/scripts/monthly-backup.sh      # tes sekali
+sudo touch /var/log/taskora-monthly-backup.log && sudo chown website:website /var/log/taskora-monthly-backup.log
 ```
 
 Tambahkan ke crontab user `website`:
 
 ```cron
-0 0 1 * * /var/www/Taskflow/scripts/monthly-backup.sh >> /var/log/taskflow-monthly-backup.log 2>&1
+0 0 1 * * /var/www/Taskora/scripts/monthly-backup.sh >> /var/log/taskora-monthly-backup.log 2>&1
 ```
 
 > Script ini sudah memanggil `monthly-report`. **Jangan** tambahkan baris `curl .../monthly-report` terpisah, karena laporan akan terkirim dua kali.
@@ -519,10 +519,10 @@ Enkripsinya memakai pasangan kunci. VPS hanya memegang **kunci publik**, sehingg
 ### 12.1 Buat kunci age (di komputermu sendiri, bukan di VPS)
 
 ```bash
-age-keygen -o taskflow-backup.key
+age-keygen -o taskora-backup.key
 ```
 
-Simpan isi `taskflow-backup.key` di password manager. **Kalau kunci ini hilang, semua backup tidak bisa dibuka.** Catat baris `# public key: age1...` untuk langkah berikutnya.
+Simpan isi `taskora-backup.key` di password manager. **Kalau kunci ini hilang, semua backup tidak bisa dibuka.** Catat baris `# public key: age1...` untuk langkah berikutnya.
 
 ### 12.2 Pasang age dan rclone di VPS
 
@@ -550,34 +550,34 @@ VPS tidak punya browser, jadi otorisasinya dilakukan dari komputermu.
 ### 12.4 Script backup harian
 
 ```bash
-sudo nano /usr/local/bin/taskflow-daily-backup.sh
+sudo nano /usr/local/bin/taskora-daily-backup.sh
 ```
 
 ```bash
 #!/bin/bash
-# Taskflow: backup harian data + .env, dienkripsi age, diunggah ke Google Drive per folder bulan.
+# Taskora: backup harian data + .env, dienkripsi age, diunggah ke Google Drive per folder bulan.
 set -uo pipefail
 
-APP_DIR="/var/www/Taskflow"
+APP_DIR="/var/www/Taskora"
 TMP_DIR="$(mktemp -d)"
 STAMP="$(date +%Y-%m-%d_%H%M)"
 MONTH="$(date +%Y-%m)"
 AGE_RECIPIENT="age1...ganti_dengan_kunci_publikmu"
 RCLONE_CONF="/home/website/.config/rclone/rclone.conf"
-REMOTE="gdrive:Taskflow-Backup/$MONTH"
+REMOTE="gdrive:Taskora-Backup/$MONTH"
 
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-ARCHIVE="$TMP_DIR/taskflow-$STAMP.tar.gz"
+ARCHIVE="$TMP_DIR/taskora-$STAMP.tar.gz"
 crontab -l > "$TMP_DIR/crontab.txt" 2>/dev/null || echo "# crontab kosong" > "$TMP_DIR/crontab.txt"
 tar -czf "$ARCHIVE" -C "$APP_DIR" data .env -C "$TMP_DIR" crontab.txt
 
 age -r "$AGE_RECIPIENT" -o "$ARCHIVE.age" "$ARCHIVE"
 
 if rclone --config "$RCLONE_CONF" copy "$ARCHIVE.age" "$REMOTE" --retries 5 --low-level-retries 10; then
-  echo "[taskflow-daily-backup] $STAMP OK -> $REMOTE"
+  echo "[taskora-daily-backup] $STAMP OK -> $REMOTE"
 else
-  echo "[taskflow-daily-backup] $STAMP GAGAL upload ke Drive"
+  echo "[taskora-daily-backup] $STAMP GAGAL upload ke Drive"
   exit 1
 fi
 ```
@@ -585,18 +585,18 @@ fi
 Arsipnya berisi `data/`, `.env`, dan `crontab.txt`, yaitu semua yang dibutuhkan untuk memasang ulang di server baru ([bagian 13](#13-memulihkan-dari-backup)).
 
 ```bash
-sudo chmod 755 /usr/local/bin/taskflow-daily-backup.sh
-sudo -u website /usr/local/bin/taskflow-daily-backup.sh   # tes
-rclone lsf gdrive:Taskflow-Backup/ -R                     # cek hasilnya
+sudo chmod 755 /usr/local/bin/taskora-daily-backup.sh
+sudo -u website /usr/local/bin/taskora-daily-backup.sh   # tes
+rclone lsf gdrive:Taskora-Backup/ -R                     # cek hasilnya
 ```
 
 Jadwalkan setiap hari jam 01:00 di crontab user `website` (user yang memiliki konfigurasi rclone):
 
 ```cron
-0 1 * * * /usr/local/bin/taskflow-daily-backup.sh >> /var/log/taskflow-daily-backup.log 2>&1
+0 1 * * * /usr/local/bin/taskora-daily-backup.sh >> /var/log/taskora-daily-backup.log 2>&1
 ```
 
-Buat file log-nya dulu: `sudo touch /var/log/taskflow-daily-backup.log && sudo chown website:website /var/log/taskflow-daily-backup.log`.
+Buat file log-nya dulu: `sudo touch /var/log/taskora-daily-backup.log && sudo chown website:website /var/log/taskora-daily-backup.log`.
 
 Opsional: kirim juga file `.age` ke webhook Discord atau bot Telegram sebagai salinan kedua. Batas ukuran file webhook Discord sekitar 10 MB.
 
@@ -612,10 +612,10 @@ Backup bisa diambil dari mana saja di bawah ini. Langkah pemulihannya sama untuk
 
 | Sumber | Dikirim oleh | Bentuk file | Isi | Terenkripsi |
 |---|---|---|---|---|
-| Google Drive `Taskflow-Backup/YYYY-MM/` | backup harian ([bagian 12](#12-backup-harian-terenkripsi-ke-google-drive-opsional)) | `taskflow-<tanggal>.tar.gz.age` | `data/`, `.env`, `crontab.txt` | ya (age) |
+| Google Drive `Taskora-Backup/YYYY-MM/` | backup harian ([bagian 12](#12-backup-harian-terenkripsi-ke-google-drive-opsional)) | `taskora-<tanggal>.tar.gz.age` | `data/`, `.env`, `crontab.txt` | ya (age) |
 | Discord (channel backup) | backup harian, kalau kamu menambahkan kiriman ke webhook | `.tar.gz` atau `.tar.gz.age` | sama dengan isi yang di-`tar` script-mu | tergantung script |
 | Telegram (bot backup) | `monthly-backup.sh`, tiap tanggal 1 | `data-YYYY-MM-DD.tar.gz` | `data/` saja | tidak |
-| VPS `/var/backups/taskflow/` | `monthly-backup.sh` | `data-YYYY-MM-DD.tar.gz` | `data/` saja | tidak |
+| VPS `/var/backups/taskora/` | `monthly-backup.sh` | `data-YYYY-MM-DD.tar.gz` | `data/` saja | tidak |
 
 Pilih file **terbaru** yang tersedia. Backup harian (Drive/Discord) kehilangan paling banyak satu hari data, sedangkan backup bulanan (Telegram) bisa sampai sebulan.
 
@@ -626,18 +626,18 @@ Folder `data/` sudah memuat semuanya: data tiap pengguna, password (hash), dan t
 **Dari Google Drive.** Unduh lewat web Drive, atau dengan rclone:
 
 ```bash
-rclone lsf gdrive:Taskflow-Backup/ -R                                   # cari file terbaru
-rclone copy gdrive:Taskflow-Backup/2026-12/taskflow-2026-12-02_0100.tar.gz.age .
+rclone lsf gdrive:Taskora-Backup/ -R                                   # cari file terbaru
+rclone copy gdrive:Taskora-Backup/2026-12/taskora-2026-12-02_0100.tar.gz.age .
 ```
 
 **Dari Discord.** Buka channel backup, klik lampiran `.tar.gz` (atau `.tar.gz.age`) pada pesan terbaru, lalu tekan ikon unduh. Di HP: tekan lama lampiran, pilih **Save/Download**. Lampiran Discord bisa kedaluwarsa kalau link-nya disalin ke luar, jadi unduh langsung dari aplikasinya.
 
 **Dari Telegram.** Buka chat bot backup, cari dokumen `data-YYYY-MM-DD.tar.gz` dengan caption "Data backup - …", lalu tekan **⋯ → Save as…** (desktop) atau **⋮ → Save to Downloads** (HP). Laporan Excel di chat yang sama bukan backup data; abaikan saja.
 
-**Dari VPS.** File bulanan ada di `/var/backups/taskflow/`:
+**Dari VPS.** File bulanan ada di `/var/backups/taskora/`:
 
 ```bash
-ls -lt /var/backups/taskflow/ | head
+ls -lt /var/backups/taskora/ | head
 ```
 
 ### 13.3 Buka dan periksa arsip
@@ -647,7 +647,7 @@ Lakukan di komputermu kalau file-nya terenkripsi (`.age`), karena kunci privat a
 1. **Dekripsi** (hanya untuk file berakhiran `.age`):
 
    ```bash
-   age -d -i taskflow-backup.key -o restore.tar.gz taskflow-2026-12-02_0100.tar.gz.age
+   age -d -i taskora-backup.key -o restore.tar.gz taskora-2026-12-02_0100.tar.gz.age
    ```
 
    File `.tar.gz` dari Telegram atau Discord tanpa `.age` tidak perlu langkah ini. Ganti namanya jadi `restore.tar.gz` supaya perintah berikutnya cocok.
@@ -658,7 +658,7 @@ Lakukan di komputermu kalau file-nya terenkripsi (`.age`), karena kunci privat a
    tar -tzf restore.tar.gz | head -30
    ```
 
-   Yang dicari: folder `data/` yang berisi `_auth/` dan file `*_at_*.json` (satu per pengguna). Kalau path-nya panjang (misalnya `var/www/Taskflow/data/...`), tidak apa-apa; langkah berikut tetap bisa menemukannya.
+   Yang dicari: folder `data/` yang berisi `_auth/` dan file `*_at_*.json` (satu per pengguna). Kalau path-nya panjang (misalnya `var/www/Taskora/data/...`), tidak apa-apa; langkah berikut tetap bisa menemukannya.
 
 3. **Ekstrak ke folder sementara** dan cari lokasi `data/` serta `.env`:
 
@@ -670,7 +670,7 @@ Lakukan di komputermu kalau file-nya terenkripsi (`.age`), karena kunci privat a
    ls -la "$RESTORE_DATA" "$RESTORE_DATA/_auth"
    ```
 
-   Pastikan `credentials.json` ada di `_auth/` dan file JSON pengguna ukurannya wajar (tidak 0 byte). Kalau `RESTORE_DATA` kosong, arsip ini tidak berisi data Taskflow; coba file lain.
+   Pastikan `credentials.json` ada di `_auth/` dan file JSON pengguna ukurannya wajar (tidak 0 byte). Kalau `RESTORE_DATA` kosong, arsip ini tidak berisi data Taskora; coba file lain.
 
 Kalau langkah 3 dijalankan di komputermu, kirim arsipnya ke VPS lalu ulangi langkah 3 di sana:
 
@@ -683,17 +683,17 @@ scp restore.tar.gz website@IP_VPS:~/
 Masih memakai `RESTORE_DATA` dari 13.3:
 
 ```bash
-sudo systemctl stop taskflow
-cd /var/www/Taskflow
+sudo systemctl stop taskora
+cd /var/www/Taskora
 mv data data.lama-$(date +%s)         # simpan data sekarang, jangan langsung dihapus
-cp -a "$RESTORE_DATA" /var/www/Taskflow/data
+cp -a "$RESTORE_DATA" /var/www/Taskora/data
 sudo chown -R website:website data && chmod 700 data data/_auth
-sudo systemctl start taskflow
+sudo systemctl start taskora
 ```
 
 Login dan periksa datanya. Kalau sudah benar, `data.lama-*` dan `~/restore` boleh dihapus.
 
-> **Memulihkan satu pengguna saja.** Kalau hanya data satu orang yang rusak, salin file miliknya saja, misalnya `cp "$RESTORE_DATA/nama_at_contoh_dot_com.json" /var/www/Taskflow/data/`, setelah service dihentikan. Data pengguna lain tidak ikut mundur.
+> **Memulihkan satu pengguna saja.** Kalau hanya data satu orang yang rusak, salin file miliknya saja, misalnya `cp "$RESTORE_DATA/nama_at_contoh_dot_com.json" /var/www/Taskora/data/`, setelah service dihentikan. Data pengguna lain tidak ikut mundur.
 
 ### 13.5 Pindah ke server baru dengan data lama
 
@@ -705,7 +705,7 @@ Urutannya: pasang aplikasi seperti biasa, tapi **pakai `.env` dan `data/` dari b
 3. **Pasang `data/`, `.env`, dan crontab dari arsip:**
 
    ```bash
-   cd /var/www/Taskflow
+   cd /var/www/Taskora
    rm -rf data && cp -a "$RESTORE_DATA" data          # data/ hasil clone hanya berisi contoh
    [ -n "$RESTORE_ENV" ] && cp "$RESTORE_ENV" .env
    find ~/restore -name crontab.txt -exec cp {} ~/crontab.txt \;   # hanya ada di backup harian
@@ -731,14 +731,14 @@ Urutannya: pasang aplikasi seperti biasa, tapi **pakai `.env` dan `data/` dari b
 6. **Pasang lagi crontab.** Lihat isi lama dengan `cat ~/crontab.txt`, ganti domain kalau berubah, lalu masukkan lewat `crontab -e`. Atau pasang langsung dengan `crontab ~/crontab.txt` kalau tidak ada yang berubah.
 
 7. **Pasang lagi yang tidak ikut di backup:**
-   - script `/usr/local/bin/taskflow-daily-backup.sh` dan konfigurasi rclone ([bagian 12](#12-backup-harian-terenkripsi-ke-google-drive-opsional));
+   - script `/usr/local/bin/taskora-daily-backup.sh` dan konfigurasi rclone ([bagian 12](#12-backup-harian-terenkripsi-ke-google-drive-opsional));
    - aturan sudoers, deploy key, dan secret `VPS_HOST`/`VPS_KNOWN_HOSTS` di GitHub kalau memakai auto-deploy ([bagian 15](#15-auto-deploy-dari-github-opsional)).
 
 8. **Pindahkan DNS** ke IP baru. Jalankan `certbot` setelah DNS mengarah ke server baru.
 
 9. **Cek:** login dengan akun lama, coba satu transaksi dari Shortcut, lalu jalankan satu perintah cron secara manual.
 
-10. **Matikan server lama** (`sudo systemctl disable --now taskflow`) supaya pengingat tidak terkirim dua kali dan tidak ada yang menulis ke data lama. Simpan servernya beberapa hari sebelum dihapus.
+10. **Matikan server lama** (`sudo systemctl disable --now taskora`) supaya pengingat tidak terkirim dua kali dan tidak ada yang menulis ke data lama. Simpan servernya beberapa hari sebelum dihapus.
 
 ---
 
@@ -792,7 +792,7 @@ Masukkan semua nilai dinamis lewat pemilih **variabel**, jangan diketik sebagai 
 
 ## 15. Auto-deploy dari GitHub (opsional)
 
-Dengan `.github/workflows/deploy.yml`, setiap push ke `main` membuat GitHub Actions masuk ke VPS lewat SSH dan menjalankan `/var/www/Taskflow/update.sh`. Script itu menjalankan `git pull --ff-only`, `npm ci`, `npm run build`, lalu me-restart service dan mengecek service-nya hidup.
+Dengan `.github/workflows/deploy.yml`, setiap push ke `main` membuat GitHub Actions masuk ke VPS lewat SSH dan menjalankan `/var/www/Taskora/update.sh`. Script itu menjalankan `git pull --ff-only`, `npm ci`, `npm run build`, lalu me-restart service dan mengecek service-nya hidup.
 
 > Artinya **setiap push ke `main` langsung masuk production**. Coba perubahan di lokal dulu.
 
@@ -801,10 +801,10 @@ Dengan `.github/workflows/deploy.yml`, setiap push ke `main` membuat GitHub Acti
 Di komputermu:
 
 ```bash
-ssh-keygen -t ed25519 -C "github-actions-taskflow" -f taskflow_deploy -N ""
+ssh-keygen -t ed25519 -C "github-actions-taskora" -f taskora_deploy -N ""
 ```
 
-Di VPS, tambahkan isi `taskflow_deploy.pub` ke `/home/website/.ssh/authorized_keys`:
+Di VPS, tambahkan isi `taskora_deploy.pub` ke `/home/website/.ssh/authorized_keys`:
 
 ```bash
 sudo -iu website
@@ -815,14 +815,14 @@ chmod 600 ~/.ssh/authorized_keys
 
 ### 15.2 Izinkan restart tanpa password
 
-`update.sh` memanggil `sudo -n /usr/bin/systemctl restart taskflow`. Beri izin hanya untuk perintah itu:
+`update.sh` memanggil `sudo -n /usr/bin/systemctl restart taskora`. Beri izin hanya untuk perintah itu:
 
 ```bash
-sudo visudo -f /etc/sudoers.d/taskflow-deploy
+sudo visudo -f /etc/sudoers.d/taskora-deploy
 ```
 
 ```
-website ALL=(root) NOPASSWD: /usr/bin/systemctl restart taskflow
+website ALL=(root) NOPASSWD: /usr/bin/systemctl restart taskora
 ```
 
 ### 15.3 Secrets di GitHub
@@ -834,20 +834,20 @@ Repo → **Settings → Secrets and variables → Actions → New repository sec
 | `VPS_HOST` | IP atau hostname VPS |
 | `VPS_PORT` | port SSH, biasanya `22` |
 | `VPS_USER` | `website` |
-| `VPS_SSH_KEY` | seluruh isi file `taskflow_deploy` (kunci privat) |
+| `VPS_SSH_KEY` | seluruh isi file `taskora_deploy` (kunci privat) |
 | `VPS_KNOWN_HOSTS` | hasil `ssh-keyscan -p 22 <IP VPS>` |
 
-Setelah itu hapus `taskflow_deploy` dari komputermu, atau simpan di password manager.
+Setelah itu hapus `taskora_deploy` dari komputermu, atau simpan di password manager.
 
 ### 15.4 Pastikan `update.sh` bisa dijalankan
 
 ```bash
-cd /var/www/Taskflow
+cd /var/www/Taskora
 chmod +x update.sh
 ./update.sh        # tes manual sekali
 ```
 
-Tes deploy dari GitHub: tab **Actions → Taskflow Auto Deploy → Run workflow**. Kalau hijau, auto-deploy siap.
+Tes deploy dari GitHub: tab **Actions → Taskora Auto Deploy → Run workflow**. Kalau hijau, auto-deploy siap.
 
 ---
 
@@ -857,7 +857,7 @@ Kalau tidak memakai auto-deploy:
 
 ```bash
 sudo -iu website
-cd /var/www/Taskflow
+cd /var/www/Taskora
 ./update.sh
 ```
 
@@ -867,7 +867,7 @@ Atau langkah demi langkah:
 git pull --ff-only origin main
 npm ci
 npm run build
-sudo systemctl restart taskflow
+sudo systemctl restart taskora
 ```
 
 Folder `data/` dan file `.env` tidak tersentuh oleh update karena keduanya tidak dilacak Git.
@@ -879,19 +879,19 @@ Folder `data/` dan file `.env` tidak tersentuh oleh update karena keduanya tidak
 Selalu lihat log dulu:
 
 ```bash
-journalctl -u taskflow -n 100 --no-pager
+journalctl -u taskora -n 100 --no-pager
 ```
 
 | Gejala | Kemungkinan penyebab | Solusi |
 |---|---|---|
-| `502 Bad Gateway` | Service mati | `sudo systemctl status taskflow`, lalu baca log |
-| Login membalas "Authentication is not configured" (503) | `TASKFLOW_PASSWORD`, `SESSION_SECRET`, atau `ALLOWED_EMAILS` kosong | Lengkapi `.env`, build ulang, restart |
+| `502 Bad Gateway` | Service mati | `sudo systemctl status taskora`, lalu baca log |
+| Login membalas "Authentication is not configured" (503) | `TASKORA_PASSWORD`, `SESSION_SECRET`, atau `ALLOWED_EMAILS` kosong | Lengkapi `.env`, build ulang, restart |
 | Aplikasi terbuka tanpa diminta login | Sama seperti di atas: login nonaktif | Sama seperti di atas |
 | Semua orang tiba-tiba logout | `SESSION_SECRET` berubah | Normal; login ulang |
 | Satu orang tidak bisa login | Email tidak ada di `ALLOWED_EMAILS`, password salah, atau belum mendaftar | Cek `.env` dan `data/_auth/credentials.json` |
 | "Terlalu banyak percobaan" | 5 kali login gagal dalam 15 menit dari IP yang sama | Tunggu 15 menit, atau restart service |
 | Link undangan "invalid, expired, or already used" | Lewat 24 jam, sudah dipakai, atau email sudah punya password | Buat undangan baru ([9.2](#92-buat-link-undangan)) |
-| Perubahan `.env` tidak terbaca | Belum build ulang | `npm run build && sudo systemctl restart taskflow` |
+| Perubahan `.env` tidak terbaca | Belum build ulang | `npm run build && sudo systemctl restart taskora` |
 | `npm ci` gagal di paket `canvas` | Dependensi sistem kurang | Pasang paket di [6.2](#62-install-dan-build) |
 | Build berhenti dengan "Killed" | RAM habis | Tambahkan swap ([5.4](#54-swap-kalau-ram--1-gb)) |
 | Pengingat tidak pernah datang | Cron belum dipasang atau `CRON_SECRET` salah | Jalankan baris `curl` cron secara manual tanpa `>/dev/null`, lihat balasannya |
@@ -910,7 +910,7 @@ journalctl -u taskflow -n 100 --no-pager
 
 - [ ] `.env` tidak pernah di-commit. Cek riwayatnya dengan `git log --all --full-history -- .env`. Kalau ada hasilnya, ganti **semua** rahasia di dalamnya.
 - [ ] Semua rahasia production berbeda dari lokal, dan tidak ada yang dipakai dua kali.
-- [ ] `TASKFLOW_PASSWORD` berupa string acak panjang yang tidak diketahui pengguna.
+- [ ] `TASKORA_PASSWORD` berupa string acak panjang yang tidak diketahui pengguna.
 - [ ] `chmod 600 .env` dan `chmod 700 data data/_auth`.
 - [ ] Port 4321 tertutup dari luar; hanya 22, 80, dan 443 yang terbuka.
 - [ ] Aplikasi berjalan sebagai user `website`, bukan root.

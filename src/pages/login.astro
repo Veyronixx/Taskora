@@ -3,7 +3,7 @@ export const prerender = false;
 import AuthShell from "@/components/auth/AuthShell.astro";
 ---
 
-<AuthShell title="Masuk · Taskflow" heading="Masuk" lead="Pakai email yang terdaftar dan password aplikasi.">
+<AuthShell title="Masuk · Taskora" heading="Masuk" lead="Pakai email yang terdaftar dan password aplikasi.">
   <form id="login-form" class="space-y-5">
     <label class="block text-sm font-medium text-zinc-400">
       Email
@@ -57,7 +57,7 @@ import AuthShell from "@/components/auth/AuthShell.astro";
         body: JSON.stringify({ email, password, rememberMe }),
       });
       if (res.ok) {
-        sessionStorage.setItem("taskflow-email", email);
+        sessionStorage.setItem("taskora-email", email);
         window.location.href = "/";
         return;
       }

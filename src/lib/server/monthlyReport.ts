@@ -299,7 +299,7 @@ export async function buildMonthlyReportBuffer(input: MonthlyReportInput): Promi
   const monthTx = transactions.filter((t) => t.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Taskflow";
+  wb.creator = "Taskora";
   wb.created = new Date();
 
   // ===== Ringkasan
@@ -537,7 +537,7 @@ export async function buildYearlyReportBuffer(input: ReportInput): Promise<Buffe
   const prevYear = totals(transactions, String(year - 1), catName);
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Taskflow";
+  wb.creator = "Taskora";
   wb.created = new Date();
 
   const ws = sheet(wb, "Ringkasan", C.ink, [2, 16, 18, 18, 18, 14, 12]);

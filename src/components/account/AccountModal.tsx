@@ -265,7 +265,7 @@ export function AccountModal({ open, onClose }: AccountModalProps) {
     } catch {
       /* still redirect */
     }
-    sessionStorage.removeItem("taskflow-email");
+    sessionStorage.removeItem("taskora-email");
     window.location.href = "/login";
   };
 

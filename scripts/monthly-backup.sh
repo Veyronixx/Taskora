@@ -1,14 +1,14 @@
 #!/bin/bash
-# TaskFlow — Backup data + trigger laporan Excel bulanan, keduanya dikirim ke Backup Bot Telegram
+# Taskora — Backup data + trigger laporan Excel bulanan, keduanya dikirim ke Backup Bot Telegram
 set -uo pipefail
 
-APP_DIR="/var/www/Taskflow"
+APP_DIR="/var/www/Taskora"
 DATA_DIR="$APP_DIR/data"
-BACKUP_DIR="/var/backups/taskflow"
+BACKUP_DIR="/var/backups/taskora"
 ENV_FILE="$APP_DIR/.env"
 DATE=$(date +%Y-%m-%d)
 RETENTION_DAYS=180
-LOG_PREFIX="[taskflow-monthly-backup]"
+LOG_PREFIX="[taskora-monthly-backup]"
 
 echo "$LOG_PREFIX Mulai: $DATE"
 

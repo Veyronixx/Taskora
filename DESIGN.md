@@ -1,5 +1,5 @@
 ---
-name: Taskflow
+name: Taskora
 description: Uang dan tugas, satu tempat. Personal cashflow and tasks in a dark Rupiah-banknote world.
 colors:
   ink: "#0d1113"
@@ -90,13 +90,13 @@ components:
     rounded: "{rounded.sm}"
 ---
 
-# Design System: Taskflow
+# Design System: Taskora
 
 ## Overview
 
 **Creative North Star: "Uang Kertas"**
 
-Taskflow reads like printed Rupiah seen at night. The ground is near-black ink, text is the cream of banknote paper, and the one ornament is a fine intaglio guilloche rosette, the engraved line pattern behind a note's numerals. Each account wears a denomination hue (100k red, 50k blue, 20k green, 10k purple, 5k brown), so an account is recognised by colour before its name is read.
+Taskora reads like printed Rupiah seen at night. The ground is near-black ink, text is the cream of banknote paper, and the one ornament is a fine intaglio guilloche rosette, the engraved line pattern behind a note's numerals. Each account wears a denomination hue (100k red, 50k blue, 20k green, 10k purple, 5k brown), so an account is recognised by colour before its name is read.
 
 The surfaces are Operate surfaces: the owner checks what came in from the iPhone Shortcut, fixes an entry, and moves on. Expression lives in a few precise places (the total-assets panel, the wallet notes, the login note). Everything else is quiet, ruled, and tabular.
 

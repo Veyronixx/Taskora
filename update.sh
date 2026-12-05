@@ -3,15 +3,15 @@
 
 set -Eeuo pipefail
 
-PROJECT_DIR="/var/www/Taskflow"
+PROJECT_DIR="/var/www/Taskora"
 BRANCH="main"
-SERVICE="taskflow"
+SERVICE="taskora"
 EXPECTED_REPO="git@github.com:Veyronixx/Taskora.git"
 
 cd "$PROJECT_DIR"
 
 echo "=========================================="
-echo "       TASKFLOW AUTO DEPLOY"
+echo "       TASKORA AUTO DEPLOY"
 echo "=========================================="
 
 echo "[1/5] Verify repository..."
@@ -46,7 +46,7 @@ echo "Verifying service..."
 sleep 2
 
 if ! systemctl is-active --quiet "$SERVICE"; then
-    echo "ERROR: Taskflow service is not active!"
+    echo "ERROR: Taskora service is not active!"
     systemctl status "$SERVICE" --no-pager || true
     exit 1
 fi

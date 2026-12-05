@@ -1,4 +1,4 @@
-# TaskFlow
+# Taskora
 
 [Bahasa Indonesia](./README.id.md)
 
@@ -10,14 +10,14 @@ For installation steps, see [install.md](./install.md). This document explains *
 
 ## What it does
 
-TaskFlow is a web dashboard for managing **tasks** and **finances (cashflow)** in one place:
+Taskora is a web dashboard for managing **tasks** and **finances (cashflow)** in one place:
 
 - **Task Dashboard** — manage a task list, automatic reminders to Telegram/Discord (daily, due-tomorrow, custom)
 - **Finance Dashboard** — record income/expense transactions per account, manage categories, view balances & history, filter by type/time range
 - **Automated financial reports** — export to Excel anytime (button in the dashboard), or automatically delivered every month via Telegram, complete with KPI cards and charts
 - **Automatic backups** — data is backed up monthly with no manual action required
 
-> Besides the browser, TaskFlow can also be connected to **iPhone Shortcuts** for logging transactions without opening the dashboard — optional, described in the [Additional Feature](#additional-feature-iphone-shortcuts) section below.
+> Besides the browser, Taskora can also be connected to **iPhone Shortcuts** for logging transactions without opening the dashboard — optional, described in the [Additional Feature](#additional-feature-iphone-shortcuts) section below.
 
 ---
 
@@ -92,7 +92,7 @@ TaskFlow is a web dashboard for managing **tasks** and **finances (cashflow)** i
 
 ### Authentication flow
 
-1. The user logs in with an email (must be in `ALLOWED_EMAILS`) and a password (`TASKFLOW_PASSWORD`, shared — not per-user)
+1. The user logs in with an email (must be in `ALLOWED_EMAILS`) and a password (`TASKORA_PASSWORD`, shared — not per-user)
 2. The server generates a session token (HMAC-signed, custom implementation in `session.ts`, not an external JWT library) and stores it as a cookie
 3. `middleware.ts` checks this cookie on every page request (not API routes) — if invalid, it redirects to `/login`
 4. `/api/*` endpoints don't go through this auth middleware — each endpoint has its own protection (session for the dashboard API, a separate static token for the Shortcut API)
@@ -181,9 +181,9 @@ data/                           # per-user JSON (git-ignored, DO NOT commit)
 
 ## Additional Feature: iPhone Shortcuts
 
-> This is a complementary feature, not the primary way to use TaskFlow — the web dashboard remains the main place to manage tasks and finances. This feature is for anyone who wants to log transactions faster without opening a browser, e.g. straight from the Lock Screen or Siri.
+> This is a complementary feature, not the primary way to use Taskora — the web dashboard remains the main place to manage tasks and finances. This feature is for anyone who wants to log transactions faster without opening a browser, e.g. straight from the Lock Screen or Siri.
 
-If you use an iPhone, TaskFlow can be connected to the **Shortcuts app** to log a transaction in a few taps, syncing straight to the same dashboard.
+If you use an iPhone, Taskora can be connected to the **Shortcuts app** to log a transaction in a few taps, syncing straight to the same dashboard.
 
 ```
 Shortcuts app → choose Income/Expense
@@ -209,7 +209,7 @@ See [`.env.example`](./.env.example) for the full list and an explanation of eac
 
 ```bash
 git clone <repo-url>
-cd Taskflow
+cd Taskora
 npm install
 cp .env.example .env    # fill in as needed
 npm run dev

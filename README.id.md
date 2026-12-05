@@ -1,4 +1,4 @@
-# TaskFlow
+# Taskora
 
 Personal task management + finance tracker. Self-hosted, single-user (per deployment), dengan input cepat lewat iPhone Shortcut dan laporan keuangan otomatis ke Excel.
 
@@ -90,7 +90,7 @@ Untuk cara install, lihat [install.md](./install.md). Dokumen ini menjelaskan **
 
 ### Alur Autentikasi
 
-1. User login dengan email (harus ada di `ALLOWED_EMAILS`) + password (`TASKFLOW_PASSWORD`, shared — bukan per-user)
+1. User login dengan email (harus ada di `ALLOWED_EMAILS`) + password (`TASKORA_PASSWORD`, shared — bukan per-user)
 2. Server generate session token (HMAC-signed, custom implementation di `session.ts`, bukan library JWT eksternal), simpan sebagai cookie
 3. `middleware.ts` cek cookie ini di setiap request halaman (bukan API) — kalau tidak valid, redirect ke `/login`
 4. Endpoint `/api/*` tidak melalui middleware auth ini — masing-masing endpoint punya proteksi sendiri (session untuk dashboard API, token statis terpisah untuk Shortcut API)
@@ -198,7 +198,7 @@ Lihat [`.env.example`](./.env.example) untuk daftar lengkap dan penjelasan tiap 
 
 ```bash
 git clone <repo-url>
-cd Taskflow
+cd Taskora
 npm install
 cp .env.example .env    # isi sesuai kebutuhan
 npm run dev

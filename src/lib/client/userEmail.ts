@@ -8,11 +8,11 @@ export function getUserEmail(): string | null {
   const q = new URLSearchParams(window.location.search).get("email");
   if (q) {
     const e = q.trim().toLowerCase();
-    sessionStorage.setItem("taskflow-email", e);
+    sessionStorage.setItem("taskora-email", e);
     return e;
   }
 
-  const stored = sessionStorage.getItem("taskflow-email");
+  const stored = sessionStorage.getItem("taskora-email");
   if (stored) return stored.trim().toLowerCase();
 
   const env = import.meta.env.PUBLIC_USER_EMAIL as string | undefined;

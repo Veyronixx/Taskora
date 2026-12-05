@@ -1,6 +1,6 @@
-# TaskFlow — Installation & Configuration Guide
+# Taskora — Installation & Configuration Guide
 
-TaskFlow is a task management + finance tracking web app (Astro + React), with per-user accounts, quick transaction entry via iPhone Shortcuts, Telegram/Discord notifications, automated monthly Excel reports, and automated backups.
+Taskora is a task management + finance tracking web app (Astro + React), with per-user accounts, quick transaction entry via iPhone Shortcuts, Telegram/Discord notifications, automated monthly Excel reports, and automated backups.
 
 This guide is written for beginners — follow it top to bottom, don't skip steps.
 
@@ -108,7 +108,7 @@ Run it once per variable — never reuse the same value across different secrets
 
 ⚠️ **NEVER** commit `.env` to Git or share its contents in a screenshot. See [Security](#14-security--read-this-before-going-public) before making the repo public.
 
-> **Note on passwords:** there is no `TASKFLOW_PASSWORD` variable anymore. Passwords are per-user, set individually through the invite flow in [section 8](#8-creating-user-accounts-invite-flow) — not configured in `.env`.
+> **Note on passwords:** there is no `TASKORA_PASSWORD` variable anymore. Passwords are per-user, set individually through the invite flow in [section 8](#8-creating-user-accounts-invite-flow) — not configured in `.env`.
 
 ---
 
@@ -176,12 +176,12 @@ Save (`Ctrl+O`, Enter, `Ctrl+X`).
 ### 5.5 Lock down file permissions
 
 ```bash
-chmod 600 /var/www/Taskflow/.env
-chmod 700 /var/www/Taskflow/data
+chmod 600 /var/www/Taskora/.env
+chmod 700 /var/www/Taskora/data
 ```
 This prevents other users on a shared VPS from reading your secrets or financial data. Once the `data/_auth/` folder exists (created automatically the first time you generate an invite), lock it down too:
 ```bash
-chmod 700 /var/www/Taskflow/data/_auth
+chmod 700 /var/www/Taskora/data/_auth
 ```
 
 ---
@@ -201,7 +201,7 @@ Wait a few minutes for propagation (check with `ping app.yourdomain.com`).
 ### 6.2 Configure Nginx
 
 ```bash
-sudo nano /etc/nginx/sites-available/taskflow
+sudo nano /etc/nginx/sites-available/taskora
 ```
 
 Content:
@@ -225,7 +225,7 @@ server {
 
 Enable it:
 ```bash
-sudo ln -s /etc/nginx/sites-available/taskflow /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/taskora /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
 ```
@@ -249,20 +249,20 @@ sudo certbot renew --dry-run
 So the app restarts automatically on crash or server reboot.
 
 ```bash
-sudo nano /etc/systemd/system/taskflow.service
+sudo nano /etc/systemd/system/taskora.service
 ```
 
 Content (adjust path and user):
 ```ini
 [Unit]
-Description=TaskFlow App
+Description=Taskora App
 After=network.target
 
 [Service]
 Type=simple
 User=deploy
-WorkingDirectory=/var/www/Taskflow
-EnvironmentFile=/var/www/Taskflow/.env
+WorkingDirectory=/var/www/Taskora
+EnvironmentFile=/var/www/Taskora/.env
 ExecStart=/usr/bin/node ./dist/server/entry.mjs
 Restart=on-failure
 RestartSec=5
@@ -274,14 +274,14 @@ WantedBy=multi-user.target
 Enable and start it:
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable taskflow
-sudo systemctl start taskflow
-sudo systemctl status taskflow
+sudo systemctl enable taskora
+sudo systemctl start taskora
+sudo systemctl status taskora
 ```
 
 Check logs if something's wrong:
 ```bash
-journalctl -u taskflow -f
+journalctl -u taskora -f
 ```
 
 Open `https://app.yourdomain.com` in a browser — you'll be redirected to `/login`, but there's no account yet. Continue to the next section.
@@ -290,22 +290,22 @@ Open `https://app.yourdomain.com` in a browser — you'll be redirected to `/log
 
 ## 8. Creating User Accounts (Invite Flow)
 
-TaskFlow has no public sign-up page. An admin (you, with SSH access) invites each person by email; they set their own password.
+Taskora has no public sign-up page. An admin (you, with SSH access) invites each person by email; they set their own password.
 
 ### 8.1 Add the email to the allowlist
 
 ```bash
-nano /var/www/Taskflow/.env
+nano /var/www/Taskora/.env
 ```
 Add the email to `ALLOWED_EMAILS` (comma-separated), then:
 ```bash
-sudo systemctl restart taskflow
+sudo systemctl restart taskora
 ```
 
 ### 8.2 Generate an invite link
 
 ```bash
-cd /var/www/Taskflow
+cd /var/www/Taskora
 node scripts/generate-invite.mjs their_email@example.com https://app.yourdomain.com
 ```
 
@@ -334,7 +334,7 @@ There's no self-service "forgot password" yet. Repeat steps 8.1–8.2 to issue a
 
 ## 9. Optional Feature: Telegram Bots
 
-TaskFlow can use up to **two separate Telegram bots**:
+Taskora can use up to **two separate Telegram bots**:
 - **Main bot** (`TELEGRAM_BOT_TOKEN`) — sends reminders and transaction notifications to each user, only if they've enabled it in their own Account Settings
 - **Backup bot** (`BACKUP_BOT_TOKEN` / `BACKUP_CHAT_ID`) — always receives the monthly data backup and Excel report, as an archive independent of per-user settings
 
@@ -371,12 +371,12 @@ PUBLIC_TELEGRAM_BOT_USERNAME=your_bot_username_without_at_sign
 Rebuild and restart after editing `.env`:
 ```bash
 npm run build
-sudo systemctl restart taskflow
+sudo systemctl restart taskora
 ```
 
 **Register the webhook with Telegram** (run once):
 ```bash
-cd /var/www/Taskflow
+cd /var/www/Taskora
 curl -X POST "https://api.telegram.org/bot$(grep '^TELEGRAM_BOT_TOKEN=' .env | cut -d= -f2)/setWebhook" \
   -H "Content-Type: application/json" \
   -d "{\"url\":\"https://app.yourdomain.com/api/telegram/webhook\",\"secret_token\":\"$(grep '^TELEGRAM_WEBHOOK_SECRET=' .env | cut -d= -f2)\"}"
@@ -448,7 +448,7 @@ The server identifies which user's data to read/write purely from the token — 
 }
 ```
 
-`accountName` and `categoryName` must **match exactly** (case-insensitive) the names that already exist in that user's TaskFlow dashboard. If they don't match, the server responds with an error listing the valid names.
+`accountName` and `categoryName` must **match exactly** (case-insensitive) the names that already exist in that user's Taskora dashboard. If they don't match, the server responds with an error listing the valid names.
 
 ### 10.4 Setting it up in the iOS Shortcuts app
 
@@ -473,22 +473,22 @@ Runs once a month, does two things, and sends both results to the backup bot on 
 ### 11.1 Create the script
 
 ```bash
-mkdir -p /var/www/Taskflow/scripts
-nano /var/www/Taskflow/scripts/monthly-backup.sh
+mkdir -p /var/www/Taskora/scripts
+nano /var/www/Taskora/scripts/monthly-backup.sh
 ```
 
 ```bash
 #!/bin/bash
-# TaskFlow — monthly data backup + Excel report trigger, both sent to the Backup Bot
+# Taskora — monthly data backup + Excel report trigger, both sent to the Backup Bot
 set -uo pipefail
 
-APP_DIR="/var/www/Taskflow"
+APP_DIR="/var/www/Taskora"
 DATA_DIR="$APP_DIR/data"
-BACKUP_DIR="/var/backups/taskflow"
+BACKUP_DIR="/var/backups/taskora"
 ENV_FILE="$APP_DIR/.env"
 DATE=$(date +%Y-%m-%d)
 RETENTION_DAYS=180
-LOG_PREFIX="[taskflow-monthly-backup]"
+LOG_PREFIX="[taskora-monthly-backup]"
 
 echo "$LOG_PREFIX Starting: $DATE"
 
@@ -572,8 +572,8 @@ exit 0
 ### 11.2 Make it executable and test it
 
 ```bash
-chmod +x /var/www/Taskflow/scripts/monthly-backup.sh
-sudo /var/www/Taskflow/scripts/monthly-backup.sh
+chmod +x /var/www/Taskora/scripts/monthly-backup.sh
+sudo /var/www/Taskora/scripts/monthly-backup.sh
 ```
 
 ### 11.3 Schedule it
@@ -582,7 +582,7 @@ sudo /var/www/Taskflow/scripts/monthly-backup.sh
 sudo crontab -e
 ```
 ```cron
-0 8 1 * * /var/www/Taskflow/scripts/monthly-backup.sh >> /var/log/taskflow-monthly-backup.log 2>&1
+0 8 1 * * /var/www/Taskora/scripts/monthly-backup.sh >> /var/log/taskora-monthly-backup.log 2>&1
 ```
 Runs on the 1st of every month at 08:00.
 
@@ -603,11 +603,11 @@ git push
 
 On the **VPS**:
 ```bash
-cd /var/www/Taskflow
+cd /var/www/Taskora
 git pull
 npm install
 npm run build
-sudo systemctl restart taskflow
+sudo systemctl restart taskora
 ```
 
 ---
@@ -616,7 +616,7 @@ sudo systemctl restart taskflow
 
 | Symptom | Likely cause | Check with |
 |---|---|---|
-| `502 Bad Gateway` | Service isn't running | `sudo systemctl status taskflow` |
+| `502 Bad Gateway` | Service isn't running | `sudo systemctl status taskora` |
 | Login fails for everyone | `SESSION_SECRET` missing/changed, invalidating all sessions | Check `.env`, restart the service |
 | A specific user can't log in | Email not in `ALLOWED_EMAILS`, or wrong password, or they never completed registration | `grep ALLOWED_EMAILS .env`; check `data/_auth/credentials.json` for their email |
 | `/register` redirects to `/login` | `/register` missing from the auth-gate skip list | Check `shouldSkipAuthGate()` in `src/middleware.ts` includes `pathname === "/register"` |
@@ -632,7 +632,7 @@ sudo systemctl restart taskflow
 
 Always check the logs before guessing:
 ```bash
-journalctl -u taskflow -n 100 --no-pager
+journalctl -u taskora -n 100 --no-pager
 ```
 
 ---
@@ -644,13 +644,13 @@ journalctl -u taskflow -n 100 --no-pager
 - A user's Shortcut token is equivalent to a key into their financial data — treat it like a password.
 - Set correct file permissions (see [5.5](#55-lock-down-file-permissions)):
   ```bash
-  chmod 600 /var/www/Taskflow/.env
-  chmod 700 /var/www/Taskflow/data
-  chmod 700 /var/www/Taskflow/data/_auth
+  chmod 600 /var/www/Taskora/.env
+  chmod 700 /var/www/Taskora/data
+  chmod 700 /var/www/Taskora/data/_auth
   ```
 - Back up the `data/` folder regularly — see [section 11](#11-monthly-backup--excel-report-automation) for the automated version, or manually:
   ```bash
-  cp -r /var/www/Taskflow/data /backup/data-$(date +%Y%m%d)
+  cp -r /var/www/Taskora/data /backup/data-$(date +%Y%m%d)
   ```
 - **Before making the repo public**, check whether `.env` was ever committed in the past (a `.gitignore` entry does NOT clean up history):
   ```bash
@@ -673,4 +673,4 @@ journalctl -u taskflow -n 100 --no-pager
 If a step fails or is confusing, open an [Issue](../../issues) in this repo with:
 1. The command you ran
 2. The full error message
-3. The output of `journalctl -u taskflow -n 50 --no-pager`
+3. The output of `journalctl -u taskora -n 50 --no-pager`

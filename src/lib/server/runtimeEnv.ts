@@ -7,8 +7,8 @@
 export function serverEnv(key: string): string | undefined {
   let fromVite: string | undefined;
 switch (key) {
-  case "TASKFLOW_PASSWORD":
-    fromVite = import.meta.env.TASKFLOW_PASSWORD;
+  case "TASKORA_PASSWORD":
+    fromVite = import.meta.env.TASKORA_PASSWORD;
     break;
   case "SESSION_SECRET":
     fromVite = import.meta.env.SESSION_SECRET;

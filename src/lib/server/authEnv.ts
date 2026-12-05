@@ -4,7 +4,7 @@ import { serverEnv } from "@/lib/server/runtimeEnv";
 /** Server-only auth: enabled when password, session secret, and allowlist are all set. */
 export function isAuthEnabled(): boolean {
   return Boolean(
-    serverEnv("TASKFLOW_PASSWORD")?.length &&
+    serverEnv("TASKORA_PASSWORD")?.length &&
       serverEnv("SESSION_SECRET")?.length &&
       serverEnv("ALLOWED_EMAILS")?.length,
   );
@@ -24,7 +24,7 @@ export function isEmailAllowed(email: string): boolean {
 }
 
 export function verifyPassword(password: string): boolean {
-  const expected = serverEnv("TASKFLOW_PASSWORD");
+  const expected = serverEnv("TASKORA_PASSWORD");
   if (!expected) return false;
   const a = Buffer.from(password, "utf8");
   const b = Buffer.from(expected, "utf8");

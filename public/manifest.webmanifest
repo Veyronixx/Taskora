@@ -1,6 +1,6 @@
 {
-  "name": "Taskflow",
-  "short_name": "Taskflow",
+  "name": "Taskora",
+  "short_name": "Taskora",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

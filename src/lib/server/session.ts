@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { serverEnv } from "@/lib/server/runtimeEnv";
 
-export const SESSION_COOKIE_NAME = "taskflow_session";
+export const SESSION_COOKIE_NAME = "taskora_session";
 
 /** Default session length when “remember me” is off (matches previous behavior). */
 export const SESSION_DEFAULT_MS = 7 * 24 * 60 * 60 * 1000;

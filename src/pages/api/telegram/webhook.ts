@@ -35,7 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
   const text =
     `Your Telegram Chat ID:\n\n` +
     `\`${chatId}\`\n\n` +
-    `Copy this and paste it into Account Settings → Telegram on the TaskFlow dashboard.`;
+    `Copy this and paste it into Account Settings → Telegram on the Taskora dashboard.`;
 
   await sendTelegramMessage(String(chatId), text);
 
