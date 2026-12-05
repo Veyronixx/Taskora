@@ -74,6 +74,9 @@ Fill in `.env`:
 ```env
 # ── Required ──────────────────────────────────────
 # Long random string used to sign session cookies (never share this)
+# Required: login is disabled if this is empty
+TASKORA_PASSWORD=replace_with_a_long_random_string
+
 SESSION_SECRET=replace_with_a_random_string_at_least_32_chars
 
 # Emails allowed to have an account, comma-separated if more than one.
@@ -108,7 +111,7 @@ Run it once per variable — never reuse the same value across different secrets
 
 ⚠️ **NEVER** commit `.env` to Git or share its contents in a screenshot. See [Security](#14-security--read-this-before-going-public) before making the repo public.
 
-> **Note on passwords:** there is no `TASKORA_PASSWORD` variable anymore. Passwords are per-user, set individually through the invite flow in [section 8](#8-creating-user-accounts-invite-flow) — not configured in `.env`.
+> **Important:** `TASKORA_PASSWORD` must be set to a long random string. If it is empty, login is disabled and your data is not protected. It is also the fallback password for allowed emails that have not registered yet; normal users create their own password through the invite flow in [section 8](#8-creating-user-accounts-invite-flow).
 
 ---
 

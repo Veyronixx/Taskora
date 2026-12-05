@@ -1,5 +1,13 @@
 # Taskora
 
+[English](./README.md)
+
+![Dashboard hari ini](docs/dashboard.png)
+
+![Cashflow](docs/finance.png)
+
+*Screenshot memakai data contoh.*
+
 Personal task management + finance tracker. Self-hosted, single-user (per deployment), dengan input cepat lewat iPhone Shortcut dan laporan keuangan otomatis ke Excel.
 
 Untuk cara install, lihat [install.md](./install.md). Dokumen ini menjelaskan **apa aplikasinya dan bagaimana sistemnya bekerja**.
@@ -219,3 +227,7 @@ Struktur data test bisa dilihat langsung di `data/*.json` setelah login pertama 
 ## Kredit
 
 Awalnya berdasarkan [almoce/Taskflow](https://github.com/almoce/Taskflow), lalu sebagian besar ditulis ulang.
+
+## Lisensi
+
+[MIT](./LICENSE)

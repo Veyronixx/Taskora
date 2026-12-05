@@ -2,6 +2,12 @@
 
 [Bahasa Indonesia](./README.id.md)
 
+![Dashboard hari ini](docs/dashboard.png)
+
+![Cashflow](docs/finance.png)
+
+*Screenshots use sample data.*
+
 A self-hosted web dashboard for managing personal tasks and cashflow. Includes automatic monthly Excel reports and backups. Can optionally be connected to iPhone Shortcuts as an additional input method.
 
 For installation steps, see [install.md](./install.md). This document explains **what the app does and how the system works**.
@@ -230,3 +236,7 @@ Sample data structure can be seen directly in `data/*.json` after the first logi
 ## Credits
 
 Originally based on [almoce/Taskflow](https://github.com/almoce/Taskflow), since largely rewritten.
+
+## License
+
+[MIT](./LICENSE)
