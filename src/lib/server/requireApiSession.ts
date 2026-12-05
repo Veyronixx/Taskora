@@ -10,11 +10,11 @@ function json(status: number, body: Record<string, unknown>): Response {
 }
 
 /**
- * When auth is configured, require a valid session cookie for the given email.
- * Returns a Response to return early, or null if OK.
+ * Require a valid session cookie for the given email.
+ * Fails closed when auth is not configured. Returns a Response to return early, or null if OK.
  */
 export function requireApiSession(request: Request, email: string | null): Response | null {
-  if (!isAuthEnabled()) return null;
+  if (!isAuthEnabled()) return json(503, { error: "Authentication is not configured" });
 
   if (!email || !sanitizeEmailForFilename(email)) {
     return json(401, { error: "Unauthorized" });

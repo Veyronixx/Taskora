@@ -36,7 +36,7 @@ Taskora is a web dashboard for managing **tasks** and **finances (cashflow)** in
 | Styling | Tailwind CSS | Utility-first, consistent with design tokens without a separate CSS file per component |
 | State management | Zustand | Lighter than Redux for client state that needs to sync to the server |
 | Storage | Per-user JSON file (`data/*.json`) | Small scale (personal / a handful of users) — avoids the overhead of setting up a database for this need |
-| Auth | Custom session cookie (HMAC-signed) | Requirements are simple (one shared password, email allowlist) — a custom implementation has a smaller attack surface than a full auth library for a use case this simple |
+| Auth | Custom session cookie (HMAC-signed) | Requirements are simple (per-user passwords via invite, email allowlist) — a custom implementation has a smaller attack surface than a full auth library for a use case this simple |
 | Excel generation | `exceljs` | The most mature library for generating `.xlsx` from Node, with full support for styling/formulas/currency formats |
 | Chart rendering | `chartjs-node-canvas` | Familiar Chart.js API, renders server-side to PNG without needing a headless browser (lighter than Puppeteer) |
 | Notifications & backup delivery | Telegram Bot API | Free, no extra infrastructure, native support for sending files via `sendDocument` |
@@ -98,7 +98,7 @@ Taskora is a web dashboard for managing **tasks** and **finances (cashflow)** in
 
 ### Authentication flow
 
-1. The user logs in with an email (must be in `ALLOWED_EMAILS`) and a password (`TASKORA_PASSWORD`, shared — not per-user)
+1. The user logs in with an email (must be in `ALLOWED_EMAILS`) and their own password, set through an invite link (`TASKORA_PASSWORD` is only a fallback for allowed emails that have not registered yet)
 2. The server generates a session token (HMAC-signed, custom implementation in `session.ts`, not an external JWT library) and stores it as a cookie
 3. `middleware.ts` checks this cookie on every page request (not API routes) — if invalid, it redirects to `/login`
 4. `/api/*` endpoints don't go through this auth middleware — each endpoint has its own protection (session for the dashboard API, a separate static token for the Shortcut API)
@@ -227,7 +227,7 @@ Sample data structure can be seen directly in `data/*.json` after the first logi
 
 ## Known Limitations
 
-- A single shared password for all `ALLOWED_EMAILS` — not a per-user password
+- `TASKORA_PASSWORD` still works for allowed emails that have not registered, so keep it long, random and private
 - JSON file storage isn't suited for many concurrent users (a race condition is possible if two requests write to the same file nearly simultaneously)
 - No per-category budget feature yet (which is why the Excel report has no Budget sheet)
 - Rate limiting is in-memory per instance — it resets when the service restarts

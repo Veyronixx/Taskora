@@ -36,7 +36,7 @@ Untuk cara install, lihat [install.md](./install.md). Dokumen ini menjelaskan **
 | Styling | Tailwind CSS | Utility-first, konsisten dengan design token tanpa file CSS terpisah per komponen |
 | State management | Zustand | Lebih ringan dari Redux untuk state client yang perlu di-sync ke server |
 | Storage | File JSON per-user (`data/*.json`) | Skala kecil (personal/beberapa user) — hindari overhead setup database untuk kebutuhan ini |
-| Auth | Session cookie custom (HMAC-signed) | Kebutuhan sederhana (1 shared password, allowlist email) — custom implementation lebih kecil attack surface-nya dibanding library auth besar untuk use-case sesederhana ini |
+| Auth | Session cookie custom (HMAC-signed) | Kebutuhan sederhana (password per user lewat undangan, allowlist email) — custom implementation lebih kecil attack surface-nya dibanding library auth besar untuk use-case sesederhana ini |
 | Excel generation | `exceljs` | Library paling matang untuk generate `.xlsx` dari Node, support styling/formula/currency format |
 | Chart rendering | `chartjs-node-canvas` | Chart.js API yang familiar, render server-side ke PNG tanpa perlu browser headless (lebih ringan dari Puppeteer) |
 | Notifikasi & backup delivery | Telegram Bot API | Gratis, tanpa infra tambahan, native support kirim file lewat `sendDocument` |
@@ -98,7 +98,7 @@ Untuk cara install, lihat [install.md](./install.md). Dokumen ini menjelaskan **
 
 ### Alur Autentikasi
 
-1. User login dengan email (harus ada di `ALLOWED_EMAILS`) + password (`TASKORA_PASSWORD`, shared — bukan per-user)
+1. User login dengan email (harus ada di `ALLOWED_EMAILS`) + password miliknya sendiri yang dibuat lewat link undangan (`TASKORA_PASSWORD` hanya cadangan untuk email yang belum daftar)
 2. Server generate session token (HMAC-signed, custom implementation di `session.ts`, bukan library JWT eksternal), simpan sebagai cookie
 3. `middleware.ts` cek cookie ini di setiap request halaman (bukan API) — kalau tidak valid, redirect ke `/login`
 4. Endpoint `/api/*` tidak melalui middleware auth ini — masing-masing endpoint punya proteksi sendiri (session untuk dashboard API, token statis terpisah untuk Shortcut API)
@@ -218,7 +218,7 @@ Struktur data test bisa dilihat langsung di `data/*.json` setelah login pertama 
 
 ## Known Limitations
 
-- Single shared password untuk semua `ALLOWED_EMAILS` — bukan password per-user
+- `TASKORA_PASSWORD` masih berlaku untuk email yang belum daftar, jadi harus panjang, acak, dan rahasia
 - Storage JSON file tidak cocok untuk banyak user concurrent (race condition mungkin terjadi kalau 2 request nulis bersamaan ke file yang sama dalam waktu sangat berdekatan)
 - Belum ada fitur budget per kategori (laporan Excel karena itu tidak punya sheet Budget)
 - Rate limiting bersifat in-memory per-instance — reset kalau service di-restart

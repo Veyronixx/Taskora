@@ -12,7 +12,7 @@ function shouldSkipAuthGate(pathname: string): boolean {
 }
 
 /**
- * When auth is configured, require a valid session cookie before serving HTML app routes.
+ * Require a valid session cookie before serving HTML app routes.
  * Fixes redirect not firing when client JS read wrong env or ran too late.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -23,7 +23,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (!isAuthEnabled()) {
-    return next();
+    // Fail closed: never serve app pages without login configured.
+    return new Response("Authentication is not configured. Set TASKORA_PASSWORD, SESSION_SECRET and ALLOWED_EMAILS.", { status: 503 });
   }
 
   const raw = getCookie(context.request, SESSION_COOKIE_NAME);
