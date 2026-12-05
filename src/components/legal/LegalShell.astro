@@ -1,0 +1,87 @@
+---
+import "@/styles/global.css";
+import { brandMark } from "@/components/layout/navIcons";
+
+interface Props {
+  title: string;
+  heading: string;
+  /** Human date, e.g. "2 Desember 2026" */
+  updated: string;
+  current: "privacy" | "terms";
+}
+const { title, heading, updated, current } = Astro.props;
+const tabs = [
+  { id: "privacy", href: "/privacy", label: "Kebijakan Privasi" },
+  { id: "terms", href: "/terms", label: "Ketentuan Layanan" },
+] as const;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0e10" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-[#0d1113] text-zinc-100 antialiased">
+    <header class="sticky top-0 z-10 border-b border-white/[0.06] bg-[#0d1113]/90 backdrop-blur">
+      <div class="mx-auto flex h-14 w-full max-w-[720px] items-center justify-between gap-3 px-4 sm:px-6">
+        <a href="/login" class="flex items-center gap-2 text-sm font-semibold text-zinc-50">
+          <svg class="h-6 w-6 text-[#e8e4d8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d={brandMark} /><circle cx="12" cy="12" r="2.4" /></svg>
+          Taskflow
+        </a>
+        <a href="/login" class="rounded-lg px-2.5 py-1.5 text-sm text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100">← Kembali ke login</a>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-[720px] px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+      <nav aria-label="Dokumen" class="mb-8 inline-flex rounded-xl border border-white/10 bg-white/[0.03] p-1">
+        {tabs.map((t) => (
+          <a
+            href={t.href}
+            aria-current={t.id === current ? "page" : undefined}
+            class={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${t.id === current ? "bg-[#e8e4d8] text-[#0d1113]" : "text-zinc-400 hover:text-zinc-100"}`}
+          >
+            {t.label}
+          </a>
+        ))}
+      </nav>
+
+      <h1 class="text-[30px] font-bold leading-tight tracking-tight text-zinc-50 [font-stretch:112%] sm:text-[36px]">{heading}</h1>
+      <p class="mt-2 text-sm text-zinc-500">Terakhir diperbarui {updated}</p>
+
+      <article class="legal mt-8">
+        <slot />
+      </article>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  .legal { color: #c9cdc6; font-size: 0.975rem; line-height: 1.7; }
+  .legal > * + * { margin-top: 1rem; }
+  .legal h2 {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #f4f1ea;
+  }
+  .legal h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .legal h3 { margin-top: 1.5rem; font-size: 0.975rem; font-weight: 600; color: #e8e4d8; }
+  .legal ul { padding-left: 1.25rem; list-style: disc; }
+  .legal li + li { margin-top: 0.4rem; }
+  .legal li::marker { color: #7e847d; }
+  .legal strong { color: #f4f1ea; font-weight: 600; }
+  .legal a { color: #b5cdf0; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.2); text-underline-offset: 4px; }
+  .legal a:hover { text-decoration-color: #b5cdf0; }
+  .legal code { border-radius: 0.375rem; background: rgba(255, 255, 255, 0.06); padding: 0.1rem 0.35rem; font-size: 0.85em; color: #e8e4d8; }
+  .legal .lead { font-size: 1.05rem; color: #e8e4d8; }
+</style>

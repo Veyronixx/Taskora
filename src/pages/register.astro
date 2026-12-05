@@ -1,0 +1,104 @@
+---
+export const prerender = false;
+import AuthShell from "@/components/auth/AuthShell.astro";
+
+const url = Astro.url;
+const prefilledEmail = url.searchParams.get("email") ?? "";
+const prefilledToken = url.searchParams.get("token") ?? "";
+---
+
+<AuthShell title="Buat password · Taskflow" heading="Buat password" lead="Pakai link undangan yang kamu terima untuk membuat password sendiri.">
+  <form id="register-form" class="space-y-5">
+    <label class="block text-sm font-medium text-zinc-400">
+      Email
+      <input name="email" type="email" autocomplete="username" inputmode="email" required value={prefilledEmail} class="auth-field" placeholder="nama@email.com" />
+    </label>
+    <label class="block text-sm font-medium text-zinc-400">
+      Token undangan
+      <input name="token" type="text" autocomplete="off" required value={prefilledToken} class="auth-field" placeholder="tempel token dari link undangan" />
+    </label>
+    <label class="block text-sm font-medium text-zinc-400">
+      Password baru
+      <input name="password" type="password" autocomplete="new-password" required minlength="10" class="auth-field" />
+      <span class="mt-1.5 block text-xs text-zinc-500">Minimal 10 karakter.</span>
+    </label>
+    <button type="submit" id="register-submit" class="auth-btn">Simpan password</button>
+    <p id="register-err" role="alert" class="hidden rounded-xl border border-[#e0675d]/30 bg-[#e0675d]/10 px-3.5 py-2.5 text-sm text-[#f2a69f]"></p>
+  </form>
+
+  <div id="register-ok" class="hidden">
+    <p class="text-sm font-medium text-[#5cb98a]">Password tersimpan.</p>
+    <div class="mt-4 rounded-2xl border border-white/10 bg-[#0a0e10] p-4">
+      <p class="text-xs font-medium text-zinc-400">Token Shortcut kamu</p>
+      <code id="token-out" class="mt-2 block break-all rounded-lg bg-white/5 px-3 py-2 font-mono text-xs text-[#b5cdf0]"></code>
+      <p class="mt-3 text-xs leading-relaxed text-[#f2a69f]">
+        Simpan sekarang, token ini tidak akan ditampilkan lagi. Pakai sebagai header
+        <code class="text-zinc-300">x-shortcut-token</code> di Shortcut iPhone.
+      </p>
+      <button type="button" id="copy-token-btn" class="mt-3 w-full rounded-lg border border-white/10 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.06]">Salin token</button>
+    </div>
+    <a href="/login" class="auth-btn mt-5">Lanjut masuk</a>
+  </div>
+
+  <p slot="foot" class="mt-8 text-sm text-zinc-500">
+    Sudah punya password? <a href="/login" class="text-[#b5cdf0] underline decoration-white/20 underline-offset-4 hover:decoration-[#b5cdf0]">Masuk</a>
+  </p>
+</AuthShell>
+
+<script>
+  const form = document.getElementById("register-form") as HTMLFormElement | null;
+  const submitBtn = document.getElementById("register-submit") as HTMLButtonElement | null;
+  const err = document.getElementById("register-err");
+  const ok = document.getElementById("register-ok");
+  const tokenOut = document.getElementById("token-out");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err?.classList.add("hidden");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan…";
+    }
+    const fd = new FormData(form);
+    const email = String(fd.get("email") ?? "")
+      .trim()
+      .toLowerCase();
+    const token = String(fd.get("token") ?? "").trim();
+    const password = String(fd.get("password") ?? "");
+
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, token, password }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        form.classList.add("hidden");
+        if (tokenOut) tokenOut.textContent = String(data.shortcutToken ?? "");
+        ok?.classList.remove("hidden");
+        document.getElementById("copy-token-btn")?.addEventListener("click", async (ev) => {
+          await navigator.clipboard.writeText(String(data.shortcutToken ?? ""));
+          const btn = ev.currentTarget as HTMLButtonElement;
+          btn.textContent = "Tersalin";
+          setTimeout(() => (btn.textContent = "Salin token"), 1500);
+        });
+        return;
+      }
+      if (err) {
+        err.textContent = data.error || "Gagal menyimpan password. Coba lagi.";
+        err.classList.remove("hidden");
+      }
+    } catch {
+      if (err) {
+        err.textContent = "Tidak bisa terhubung ke server. Cek koneksi lalu coba lagi.";
+        err.classList.remove("hidden");
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Simpan password";
+      }
+    }
+  });
+</script>

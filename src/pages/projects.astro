@@ -1,0 +1,8 @@
+---
+import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import { ProjectsManager } from "@/components/projects/ProjectsManager";
+---
+
+<DashboardLayout title="Proyek · Taskflow">
+  <ProjectsManager client:load />
+</DashboardLayout>

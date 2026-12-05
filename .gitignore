@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.astro/
+
+data/*
+!data/.gitkeep
+.env
+.env.*
+!.env.example
+
+.vscode/
+.idea/
+
+.DS_Store
+*.log
+
+# private migration notes
+move_vps.md
+
+# private notes: real account names and balances
+PRODUCT.md
+.impeccable/

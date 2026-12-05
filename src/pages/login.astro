@@ -1,0 +1,80 @@
+---
+export const prerender = false;
+import AuthShell from "@/components/auth/AuthShell.astro";
+---
+
+<AuthShell title="Masuk · Taskflow" heading="Masuk" lead="Pakai email yang terdaftar dan password aplikasi.">
+  <form id="login-form" class="space-y-5">
+    <label class="block text-sm font-medium text-zinc-400">
+      Email
+      <input name="email" type="email" autocomplete="username" inputmode="email" required class="auth-field" placeholder="nama@email.com" />
+    </label>
+    <label class="block text-sm font-medium text-zinc-400">
+      Password
+      <input name="password" type="password" autocomplete="current-password" required class="auth-field" />
+    </label>
+
+    <label class="flex cursor-pointer items-center gap-3 text-sm text-zinc-300">
+      <input id="remember-me" name="remember" type="checkbox" class="h-[18px] w-[18px] shrink-0 accent-[#6f9bd8]" />
+      <span>Ingat saya 30 hari <span class="text-zinc-500">(tanpa ini, 7 hari)</span></span>
+    </label>
+
+    <button type="submit" id="login-submit" class="auth-btn">Masuk</button>
+    <p id="login-err" role="alert" class="hidden rounded-xl border border-[#e0675d]/30 bg-[#e0675d]/10 px-3.5 py-2.5 text-sm text-[#f2a69f]"></p>
+  </form>
+  <p slot="foot" class="mt-8 text-sm text-zinc-500">
+    Dapat undangan? <a href="/register" class="text-[#b5cdf0] underline decoration-white/20 underline-offset-4 hover:decoration-[#b5cdf0]">Buat password</a>
+  </p>
+  <nav slot="page-foot" aria-label="Legal" class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
+    <a href="/privacy" class="hover:text-zinc-300 hover:underline hover:underline-offset-4">Kebijakan Privasi</a>
+    <a href="/terms" class="hover:text-zinc-300 hover:underline hover:underline-offset-4">Ketentuan Layanan</a>
+  </nav>
+</AuthShell>
+
+<script>
+  const form = document.getElementById("login-form") as HTMLFormElement | null;
+  const err = document.getElementById("login-err");
+  const remember = document.getElementById("remember-me");
+  const submit = document.getElementById("login-submit") as HTMLButtonElement | null;
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err?.classList.add("hidden");
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "Memeriksa…";
+    }
+    const fd = new FormData(form);
+    const email = String(fd.get("email") ?? "")
+      .trim()
+      .toLowerCase();
+    const password = String(fd.get("password") ?? "");
+    const rememberMe = remember instanceof HTMLInputElement ? remember.checked : false;
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password, rememberMe }),
+      });
+      if (res.ok) {
+        sessionStorage.setItem("taskflow-email", email);
+        window.location.href = "/";
+        return;
+      }
+      if (err) {
+        err.textContent = res.status === 429 ? "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi." : "Email atau password salah.";
+        err.classList.remove("hidden");
+      }
+    } catch {
+      if (err) {
+        err.textContent = "Tidak bisa terhubung ke server. Cek koneksi lalu coba lagi.";
+        err.classList.remove("hidden");
+      }
+    } finally {
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = "Masuk";
+      }
+    }
+  });
+</script>

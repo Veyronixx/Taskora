@@ -1,0 +1,105 @@
+---
+import "@/styles/global.css";
+import { brandMark } from "@/components/layout/navIcons";
+
+interface Props {
+  title: string;
+  heading: string;
+  lead: string;
+}
+const { title, heading, lead } = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0e10" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Taskflow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+  </head>
+  <body class="flex min-h-screen flex-col bg-[#0d1113] text-zinc-100 antialiased">
+    <main class="mx-auto grid w-full flex-1 max-w-[1040px] items-center gap-8 px-4 py-8 md:grid-cols-[1.05fr_1fr] md:gap-14 md:px-8">
+      <!-- The note: brand, a guilloche, and the denomination strip. Purely visual. -->
+      <section class="note-hero relative overflow-hidden rounded-[22px] border border-white/[0.08] p-6 sm:p-8 md:aspect-[0.82] md:p-10" aria-hidden="true">
+        <span class="guilloche"></span>
+        <div class="relative flex h-full flex-col justify-between gap-16 md:gap-0">
+          <div class="flex items-center gap-2.5">
+            <svg class="h-8 w-8 text-[#e8e4d8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d={brandMark} /><circle cx="12" cy="12" r="2.4" /></svg>
+            <span class="text-base font-semibold tracking-tight text-zinc-50">Taskflow</span>
+          </div>
+          <div>
+            <p class="text-[32px] font-bold leading-[1.04] tracking-[-0.03em] text-zinc-50 [font-stretch:112%] sm:text-[38px] lg:text-[44px]">
+              Uang dan tugas,<br />satu tempat.
+            </p>
+            <div class="mt-6 flex gap-1.5">
+              {["#c8463f", "#3f6fb5", "#3e9a6a", "#8a5bb8", "#9b6b3a"].map((h) => <span class="h-1.5 flex-1 rounded-full" style={`background:${h}`} />)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="w-full max-w-md justify-self-center md:justify-self-start">
+        <h1 class="text-[28px] font-bold leading-tight tracking-tight text-zinc-50 [font-stretch:112%]">{heading}</h1>
+        <p class="mt-2 text-sm leading-relaxed text-zinc-400">{lead}</p>
+        <div class="mt-8"><slot /></div>
+        <slot name="foot" />
+      </section>
+    </main>
+    {Astro.slots.has("page-foot") && (
+      <footer class="px-4 pb-5 pt-2 md:px-8">
+        <slot name="page-foot" />
+      </footer>
+    )}
+  </body>
+</html>
+
+<style is:global>
+  .note-hero {
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(63, 111, 181, 0.22), transparent 60%),
+      linear-gradient(160deg, #151d21 0%, #0f1518 70%);
+  }
+  .note-hero .guilloche {
+    opacity: 0.22;
+  }
+  .auth-field {
+    margin-top: 0.5rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0a0e10;
+    padding: 0.75rem 0.875rem;
+    font-size: 0.9375rem;
+    color: #f4f1ea;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .auth-field:focus {
+    outline: none;
+    border-color: rgba(111, 155, 216, 0.6);
+    box-shadow: 0 0 0 3px rgba(111, 155, 216, 0.18);
+  }
+  .auth-btn {
+    display: block;
+    width: 100%;
+    border-radius: 0.75rem;
+    background: #e8e4d8;
+    padding: 0.8rem 1rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #0d1113;
+    transition: background-color 0.15s;
+  }
+  .auth-btn:hover { background: #f4f1ea; }
+  .auth-btn:active { background: #d4cfc2; }
+  .auth-btn:disabled { opacity: 0.5; pointer-events: none; }
+</style>

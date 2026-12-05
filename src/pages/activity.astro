@@ -1,0 +1,8 @@
+---
+import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import { ActivityLogView } from "@/components/activity/ActivityLogView";
+---
+
+<DashboardLayout title="Aktivitas · Taskflow">
+  <ActivityLogView client:load />
+</DashboardLayout>

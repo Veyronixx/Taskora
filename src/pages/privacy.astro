@@ -1,0 +1,100 @@
+---
+export const prerender = false;
+import LegalShell from "@/components/legal/LegalShell.astro";
+---
+
+<LegalShell title="Kebijakan Privasi · Taskflow" heading="Kebijakan Privasi" updated="2 Desember 2026" current="privacy">
+  <p class="lead">
+    Taskflow adalah aplikasi pencatat tugas dan keuangan pribadi yang hanya bisa dipakai lewat undangan. Halaman ini menjelaskan data apa yang
+    disimpan, untuk apa, dan ke mana data itu bisa terkirim.
+  </p>
+  <p>
+    Singkatnya: datamu disimpan di server pengelola Taskflow, hanya dipakai untuk menjalankan fitur aplikasi, tidak dijual, tidak dipakai untuk
+    iklan, dan tidak ada alat pelacak atau analitik pihak ketiga.
+  </p>
+
+  <h2>Data yang disimpan</h2>
+  <h3>Akun</h3>
+  <ul>
+    <li>Alamat email yang diundang.</li>
+    <li>Password, disimpan sebagai <em>hash</em> (scrypt dengan salt acak), bukan teks aslinya. Pengelola tidak bisa melihat password-mu.</li>
+  </ul>
+  <h3>Isi yang kamu catat</h3>
+  <ul>
+    <li>Tugas, proyek, riwayat penyelesaian, dan log aktivitas.</li>
+    <li>Transaksi, akun keuangan beserta saldonya, kategori, dan batas anggaran.</li>
+    <li>Rencana: tagihan bulanan, target tabungan, serta catatan utang piutang, termasuk nama orang yang kamu tulis di sana.</li>
+    <li>Nama tampilan di profil.</li>
+  </ul>
+  <h3>Pengaturan notifikasi</h3>
+  <ul>
+    <li>Chat ID Telegram, URL webhook Discord, dan ID pengguna Discord, kalau kamu mengisinya.</li>
+    <li>Zona waktu dan jam pengingat.</li>
+  </ul>
+  <h3>Data teknis</h3>
+  <ul>
+    <li>Alamat IP dipakai sementara untuk membatasi percobaan login yang berlebihan. Data ini hanya ada di memori server dan hilang saat server dimulai ulang. Tidak ditulis ke file.</li>
+  </ul>
+
+  <h2>Cookie dan penyimpanan di browser</h2>
+  <ul>
+    <li>
+      <strong>Satu cookie sesi</strong> untuk menjaga kamu tetap masuk. Cookie ini ditandatangani server, tidak bisa dibaca JavaScript (<code>HttpOnly</code>), dan
+      berlaku 7 hari, atau 30 hari kalau kamu mencentang "Ingat saya".
+    </li>
+    <li>Email-mu disimpan di <code>sessionStorage</code> browser selama tab terbuka, supaya aplikasi tahu data siapa yang dimuat.</li>
+    <li>Saat dipasang sebagai aplikasi (PWA), browser menyimpan file tampilan seperti ikon, gaya, dan skrip agar cepat dibuka.</li>
+  </ul>
+  <p>Taskflow tidak memakai cookie iklan atau pelacak.</p>
+
+  <h2>Layanan pihak ketiga</h2>
+  <ul>
+    <li>
+      <strong>Telegram dan Discord</strong>, hanya kalau kamu mengaktifkan notifikasi. Isi notifikasi dikirim ke sana: judul tugas yang diingatkan,
+      rincian transaksi yang tercatat, tagihan yang jatuh tempo atau sudah lunas, dan laporan Excel bulanan. Setelah terkirim, pesan itu tunduk pada
+      kebijakan privasi Telegram atau Discord.
+    </li>
+    <li>
+      <strong>Frankfurter</strong> (kurs referensi Bank Sentral Eropa). Server Taskflow mengambil kurs USD dan EUR untuk menghitung perkiraan Rupiah
+      tagihan valas. Tidak ada data pribadimu yang ikut dikirim.
+    </li>
+    <li>
+      <strong>Google Fonts.</strong> Browsermu memuat huruf tampilan dari server Google, sehingga Google menerima alamat IP dan informasi browser yang
+      biasa dikirim saat memuat file.
+    </li>
+  </ul>
+
+  <h2>Untuk apa data dipakai</h2>
+  <p>
+    Hanya untuk menjalankan fitur yang kamu pakai: menampilkan dan menyimpan catatan, menghitung saldo dan laporan, serta mengirim pengingat dan
+    notifikasi yang kamu nyalakan. Data tidak dibagikan ke pihak lain di luar yang tertulis di atas.
+  </p>
+
+  <h2>Keamanan dan cadangan</h2>
+  <ul>
+    <li>Koneksi ke Taskflow memakai HTTPS.</li>
+    <li>Data setiap pengguna disimpan terpisah, dan permintaan ke server diperiksa terhadap sesi login pemiliknya.</li>
+    <li>Pengelola membuat cadangan data secara berkala supaya data bisa dipulihkan kalau terjadi kerusakan.</li>
+  </ul>
+  <p>Tidak ada sistem yang sepenuhnya kebal. Jaga password-mu dan jangan membagikannya.</p>
+
+  <h2>Berapa lama data disimpan</h2>
+  <p>
+    Datamu disimpan selama akunmu aktif. Kalau kamu ingin akun dan datamu dihapus, minta ke pengelola. Data di server akan dihapus, sedangkan salinan
+    di cadangan dapat tetap ada sampai cadangan itu terhapus.
+  </p>
+
+  <h2>Hak kamu</h2>
+  <ul>
+    <li>Melihat dan mengubah semua catatanmu langsung di aplikasi.</li>
+    <li>Mengunduh datamu sebagai laporan Excel dari halaman Laporan.</li>
+    <li>Mematikan notifikasi Telegram atau Discord kapan saja.</li>
+    <li>Meminta salinan atau penghapusan data ke pengelola.</li>
+  </ul>
+
+  <h2>Perubahan kebijakan</h2>
+  <p>Kalau kebijakan ini berubah, tanggal di bagian atas halaman akan diperbarui.</p>
+
+  <h2>Kontak</h2>
+  <p>Ada pertanyaan atau permintaan soal datamu? Hubungi pengelola Taskflow yang mengirimkan undanganmu.</p>
+</LegalShell>

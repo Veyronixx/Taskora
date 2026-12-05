@@ -1,0 +1,13 @@
+---
+import DashboardLayout from "@/layouts/DashboardLayout.astro";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Cashflow · Taskflow" } = Astro.props;
+---
+
+<DashboardLayout title={title}>
+  <slot />
+</DashboardLayout>
